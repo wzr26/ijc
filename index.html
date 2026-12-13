@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IJC START! – Chào mừng tân sinh viên K47</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1d3a8a;
+    --pixel:'VT323', ui-monospace, monospace;
+    --round:'Baloo 2', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#0e2a66;font-family:var(--round);overflow:hidden}
+  a{color:inherit;text-decoration:none}
+
+  /* ===== Khung 1400x810, tự co giãn theo màn hình ===== */
+  .stage{
+    position:absolute;left:50%;top:50%;
+    width:1400px;height:810px;
+    transform:translate(-50%,-50%) scale(var(--s,1));
+    overflow:hidden;
+  }
+  #scene{position:absolute;inset:0}
+  #scene svg{display:block}
+
+  /* ===== Ảnh phong cảnh do bạn cung cấp ===== */
+  .scene-assets{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .scene-asset{position:absolute;display:block;height:auto;object-fit:contain}
+  /* Mỗi bên có đúng 2 cây: một cây lớn phía sau và một cây nhỏ phía trước.
+     Hai bên dùng cùng kích thước; bên phải lật gương để cân đối với bên trái. */
+  .asset-tree-large-left{left:-70px;top:244px;width:390px;z-index:3}
+  .asset-tree-large-right{right:-70px;top:244px;width:390px;transform:scaleX(-1);z-index:3}
+  .asset-tree-small-left{left:-50px;top:420px;width:200px}
+  .asset-tree-small-right{right:-50px;top:420px;width:200px;transform:scaleX(-1)}
+  /* Tòa nhà nằm giữa, phủ lên phần gốc cây */
+  .asset-building{left:180px;top:-80px;width:1050px;height:940px;object-fit:contain;object-position:center top;z-index:2}
+  /* Ảnh vỉa hè trang chủ: thay YOUR_SIDEWALK_IMAGE.png bằng tên ảnh của bạn */
+  .sidewalk-image{
+    position:absolute;left:0;top:-110px;width:1400px;height:910px;
+    display:block;object-fit:fill;z-index:1;pointer-events:none;
+  }
+  /* Hai bụi cây nằm nổi lên phía trước và chồng lên phần vỉa hè */
+  .asset-bush-left{
+    left:-170px;bottom:-105px;width:550px;height:330px;
+    object-fit:contain;z-index:3;
+  }
+  .asset-bush-right{
+    right:-170px;bottom:-105px;width:550px;height:330px;
+    object-fit:contain;z-index:3;
+  }
+
+  .frame{
+    position:absolute;inset:0;pointer-events:none;z-index:50;
+    border:10px solid #1d72e6;
+    box-shadow:inset 0 0 0 3px #0f4fae;
+  }
+  [data-sprite] svg{display:block}
+
+  /* ===== Logo trên cùng ===== */
+  .image-slot img{display:block;width:200%;height:200%;object-fit:contain}
+  .logo-slot{width:310px;height:88px}
+  .logo.small.logo-slot{width:210px;height:60px}
+
+  .logo{
+    position:absolute;top:30px;left:560px;right:0px;z-index:5;
+    display:flex;justify-content:center;align-items:center;gap:6px;
+    font-family:var(--pixel);
+  }
+  .ijc{font-size:58px;line-height:1;color:var(--navy);letter-spacing:-2px;
+       text-shadow:2px 0 var(--navy), 0 0 0 #fff}
+  .ijc i{font-style:normal;color:#e02b3a;text-shadow:2px 0 #e02b3a;position:relative}
+  .ijc i::after{ /* nút play nhỏ trong chữ C */
+    content:"";position:absolute;left:46%;top:44%;
+    border-left:12px solid #e02b3a;border-top:8px solid transparent;border-bottom:8px solid transparent;
+  }
+  .start{
+    font-size:34px;color:#fff;transform:rotate(-6deg) translateY(-4px);
+    text-shadow:2px 0 var(--navy),-2px 0 var(--navy),0 2px var(--navy),0 -2px var(--navy),
+                2px 2px var(--navy),-2px 2px var(--navy),2px -2px var(--navy),-2px -2px var(--navy);
+  }
+
+  /* ===== Hộp "Nổi bật" ===== */
+  .hl{
+    position:absolute;left:160px;top:43px;width:300px;height:300px;z-index:5;
+    background:url("highlight-panel.png") center/100% 100% no-repeat;
+  }
+  .hl-head{
+    background:transparent;color:#fff;border:0;
+    display:flex;align-items:center;gap:10px;padding:2px 12px 4px;
+    font-family:var(--pixel);font-size:32px;line-height:1;
+    text-shadow:2px 0 #9b1d5a,-2px 0 #9b1d5a,0 2px #9b1d5a,0 -2px #9b1d5a;
+  }
+  .hl-head .dots{display:flex;gap:7px}
+  .hl-head .dots i{width:8px;height:8px;background:#ffd0e4;transform:rotate(45deg);display:block}
+  .hl-title{position:relative;left:81px;top:65px}
+  .hl-btn{
+    display:flex;align-items:center;gap:12px;
+    margin:10px 12px;padding:6px 14px;min-height:48px;
+    background:transparent;border:0;border-radius:0;
+    color:#9b1d5a;font-weight:700;font-size:19px;line-height:1.15;text-align:center;
+    transition:transform .12s steps(2), background .12s;
+  }
+  .hl-admission{position:relative;left:25px;top:68px}
+  .hl-schedule{position:relative;left:25px;top:68px}
+  .hl-btn span:last-child{flex:1}
+  .hl-btn:hover{background:transparent;transform:translateY(-2px)}
+
+  /* ===== Thanh tìm kiếm ===== */
+  .search{
+    position:absolute;left:830px;top:-130px;width:530px;height:470px;z-index:5;
+    display:flex;align-items:center;gap:10px;padding:0 28px;
+    background:url("search-bar.png") center/100% 100% no-repeat;
+    border:0;box-shadow:none;
+  }
+  .search input{
+    width:100%;min-width:0;flex:1;border:0;outline:0;background:transparent;
+    font-family:var(--pixel);font-size:31px;color:var(--navy);letter-spacing:1px;
+    padding-left:76px;
+    transform:translateY(-3px);
+  }
+  .search input::placeholder{color:#4a5d94}
+
+  /* ===== Bong bóng "Chào mừng" ===== */
+  .bubble{
+    position:absolute;left:986px;top:236px;width:318px;height:174px;z-index:5;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:var(--pixel);text-align:center;line-height:.95;
+  }
+  .bubble .l{white-space:nowrap;font-size:37px;color:#8b4513;letter-spacing:2px}
+  .bubble .k{font-size:70px;color:#d62828;text-shadow:3px 3px 0 #8f1717;letter-spacing:4px;margin-top:4px;
+             }
+  @keyframes pulse{50%{transform:scale(1.06)}}
+
+  /* ===== 4 thẻ thư mục ===== */
+  .cards{position:absolute;left:210px;top:465px;display:flex;gap:16px;z-index:5}
+  .card{position:relative;display:block;width:234px;height:260px;transition:transform .15s steps(3)}
+  .card:hover{transform:translateY(-10px)}
+  .card:active{transform:translateY(2px)}
+  /* Bỏ phần tab và nền nút được vẽ bằng CSS; ảnh riêng sẽ thay thế hình nền.
+     Kích thước, vị trí, hover và active của thẻ vẫn giữ nguyên. */
+  .card .tab{display:none}
+  .card-image{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;
+  }
+  .card .body{
+    position:absolute;left:0;right:0;top:24px;bottom:12px;
+    background:transparent;border:0;box-shadow:none;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:6px;
+    z-index:1;
+  }
+  .card b{
+    font-family:var(--pixel);font-weight:300;font-size:40px;line-height:.86;letter-spacing:2px;
+    color:#fff;text-align:center;white-space:nowrap;
+    text-shadow:
+      2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),
+      2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink),
+      0 4px var(--ink),2px 4px var(--ink),-2px 4px var(--ink);
+  }
+  .c-yellow{--bg:#fcd36b;--edge:#c7781e;--deep:#a65e15;--ink:#a2561a}
+  .c-pink  {--bg:#f4a2c8;--edge:#d14d8f;--deep:#a8336d;--ink:#a8336d}
+  .c-blue  {--bg:#bcd6f8;--edge:#2f6fd6;--deep:#2152a8;--ink:#1f4fb0}
+  .c-purple{--bg:#c9a6f0;--edge:#7b49c9;--deep:#5b2ea8;--ink:#5b2ea8}
+  .card .ijc{font-size:62px}
+  .logo .ijc{font-size:74px;}
+
+  /* ===== Thanh dưới cùng ===== */
+  .bar{
+    position:absolute;left:306px;top:704px;width:796px;height:60px;z-index:5;
+    display:flex;align-items:center;justify-content:center;gap:26px;
+    background:#f5f7fb;border-radius:30px;box-shadow:0 5px 0 #c3cad8;
+    font-family:var(--pixel);font-size:33px;color:var(--navy);letter-spacing:2px;
+  }
+  .bar a{white-space:nowrap;display:flex;align-items:center;gap:14px;transition:transform .12s steps(2)}
+  .bar .nav-icon-image{width:45px;height:45px;object-fit:contain;display:block}
+  .bar .nav-events-icon{width:60px;height:60px;object-fit:contain;display:block}
+  .bar .nav-freshman-icon{width:45px;height:45px;object-fit:contain;display:block}
+  .bar .nav-events-text{
+    font-weight:100;
+    text-shadow:1px 0 currentColor,-1px 0 currentColor;
+  }
+  .bar .nav-freshman-text{
+    font-weight:100;
+    text-shadow:1px 0 currentColor,-1px 0 currentColor;
+  }
+  .bar a:hover{transform:translateY(-3px);color:#d14d8f}
+  .bar .sep{width:3px;height:36px;background:var(--navy)}
+
+  /* ===== Hiệu ứng nhỏ ===== */
+  .sparkle{position:absolute;z-index:6;display:block}
+  .sparkle img{width:100%;height:100%;object-fit:contain;display:block}
+  .cloud{animation:drift 9s ease-in-out infinite alternate}
+  .cloud.slow{animation-duration:13s}
+  @keyframes drift{to{transform:translateX(18px)}}
+  @keyframes wave{to{transform:skewY(-6deg) scaleX(.94)}}
+
+  /* ===== Trang con ===== */
+  .view{position:absolute;inset:0}
+  .view[hidden]{display:none}
+  #scene2{position:absolute;inset:0}
+  .bush-front{position:absolute;inset:0;z-index:7;pointer-events:none}
+  .logo.small{top:26px}
+  .logo.small .ijc{font-size:46px}
+  .logo.small .start{font-size:24px}
+  .back{position:absolute;left:1262px;top:34px;z-index:6;transition:transform .12s steps(2)}
+  .back:hover{transform:translateX(-4px)}
+
+  .sub{--m:#fcc53a;--l:#ffdf7e;--b:#e2621b;--d:#e9a21f;--it:#fff7e2;--ar:#8b4513;--tt:#fff;--to:#b5541b}
+  .sub[data-theme="kham-pha"]{--m:#f6a6c6;--l:#fac6dc;--b:#d9452e;--d:#e98bb2;--it:#fdf0f5;--ar:#8b3a1a;--tt:#fff;--to:#c2185b}
+  .sub[data-theme="hoc-tap"]{--m:#a6d2f4;--l:#c8e5fb;--b:#7461d6;--d:#86bdea;--it:#eef7fe;--ar:#1d4fb0;--tt:#fff;--to:#1d4fb0}
+  .sub[data-theme="doi-song"]{--m:#c7a3ee;--l:#dcc4f6;--b:#8a5cc9;--d:#b08ae2;--it:#f6effd;--ar:#6b2a8a;--tt:#fff;--to:#6b2a8a}
+  .sub[data-theme="tin-tuc"]{--m:#f89a6c;--l:#fbb894;--b:#d61f4a;--d:#ec8458;--it:#fef0ea;--ar:#8b1a1a;--tt:#fff;--to:#b81d3a}
+  .sub[data-theme="tan-sinh-vien"]{--m:#8fdcb7;--l:#b6ebd1;--b:#3f8a55;--d:#74c9a0;--it:#eefaf4;--ar:#2f7a3a;--tt:#2e8b3e;--to:#fff}
+
+  .sidebar{position:absolute;left:96px;top:56px;width:347px;height:690px;z-index:3}
+  .panel{position:absolute;left:440px;top:98px;width:896px;height:648px;z-index:3}
+  .sidebar svg,.panel svg{display:block}
+  .sidebar,.panel,.s-title,.items,.nav-btn{transition:opacity .25s steps(3)}
+
+  .s-title{
+    position:absolute;left:157px;top:94px;width:282px;height:78px;z-index:5;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--pixel);font-size:44px;letter-spacing:2px;white-space:nowrap;color:var(--tt);
+    text-shadow:3px 0 var(--to),-3px 0 var(--to),0 3px var(--to),0 -3px var(--to),
+                3px 3px var(--to),-3px 3px var(--to),3px -3px var(--to),-3px -3px var(--to);
+  }
+  .s-title svg{position:absolute;inset:0;z-index:-1}
+  .items{position:absolute;left:154px;top:218px;width:254px;z-index:5;display:flex;flex-direction:column;gap:20px}
+  .item{
+    height:93px;border:0;border-radius:16px;background:var(--it);color:var(--ar);cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 18px;
+    font-family:var(--round);font-weight:700;font-size:20px;text-align:left;
+    box-shadow:0 4px 0 rgba(0,0,0,.06);transition:transform .12s steps(2);
+  }
+  .item:hover{transform:translateX(4px)}
+  .item.active{box-shadow:0 0 0 4px var(--b), 0 4px 0 rgba(0,0,0,.06)}
+  .nav-btn{
+    position:absolute;top:668px;width:50px;height:50px;z-index:5;cursor:pointer;
+    border-radius:50%;background:#fdf6e3;border:3px solid #5a4a3a;box-shadow:inset 0 -4px 0 #e5dcc4;
+    display:flex;align-items:center;justify-content:center;transition:transform .12s steps(2)
+  }
+  .nav-btn:hover{transform:scale(1.08)}
+  .nav-btn.prev{left:204px}.nav-btn.next{left:326px}
+
+  .welcome-panel-img {
+    position: absolute;
+    width: 250%;
+    height: 200%;
+    object-fit: contain;
+    z-index: -1;
+    top: -100px;
+    left: -240px;
+}
+  .content{
+    position:absolute;left:455px;top:150px;width:866px;height:576px;z-index:4;
+    background:#fff;border:4px solid var(--b);border-radius:12px;
+    transition:left .35s steps(6),top .35s steps(6),width .35s steps(6),height .35s steps(6),border-radius .35s;
+  }
+  .zoom{position:absolute;right:36px;top:42px;background:none;border:0;cursor:pointer;color:var(--ar);transition:transform .12s steps(2)}
+  .zoom:hover{transform:scale(1.12)}
+  .zoom .z-close{display:none}
+  .sub.expanded .zoom .z-open{display:none}
+  .sub.expanded .zoom .z-close{display:block}
+  .sub.expanded .content{left:87px;top:116px;width:1232px;height:643px;border-color:transparent;border-radius:16px}
+  .sub.expanded .sidebar,.sub.expanded .panel,.sub.expanded .s-title,.sub.expanded .items,.sub.expanded .nav-btn{opacity:0;pointer-events:none}
+
+  /* nội dung trong khung */
+  .content-body{position:absolute;inset:34px 96px 30px 44px;overflow:auto;color:#3b2f2f;font-family:var(--round);font-size:19px;line-height:1.55;padding-right:8px}
+  .sub.expanded .content-body{inset:44px 110px 40px 64px;font-size:21px}
+  .content-body h2{font-family:var(--pixel);font-weight:400;font-size:46px;line-height:1;color:var(--ar);margin-bottom:14px;padding-bottom:8px;
+    border-bottom:4px dashed var(--b)}
+  .content-body p{margin:0 0 12px}
+  .content-body .lead{font-size:1.12em}
+  .content-body .small{font-size:.85em;color:#6b5a5a}
+  .content-body ul{list-style:none;margin:0 0 12px}
+  .content-body li{position:relative;padding-left:26px;margin-bottom:8px}
+  .content-body li::before{content:"";position:absolute;left:4px;top:.55em;width:10px;height:10px;background:var(--b);box-shadow:3px 3px 0 var(--m)}
+  .content-body ul.check li::before{background:#fff;border:3px solid var(--b);box-shadow:none;width:12px;height:12px;top:.45em}
+  .content-body mark{background:#fff1a8;color:#7a4b00;padding:0 4px;border-radius:4px}
+  .content-body .note{background:var(--it);border-left:6px solid var(--b);padding:10px 14px;border-radius:6px;margin:10px 0}
+  .content-body .chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+  .content-body .chips span{background:var(--m);border:3px solid var(--b);border-radius:10px;padding:2px 14px;font-weight:700;color:#3b2f2f}
+  .content-body .timeline > div{position:relative;padding:0 0 16px 30px;border-left:4px solid var(--m);margin-left:8px}
+  .content-body .timeline > div::before{content:"";position:absolute;left:-12px;top:4px;width:16px;height:16px;background:var(--b)}
+  .content-body .timeline span{display:block;font-family:var(--pixel);font-size:30px;line-height:1;color:var(--ar)}
+  .content-body .steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .content-body .steps > div{background:var(--it);border:3px solid var(--m);border-radius:10px;padding:10px 12px}
+  .content-body .steps b{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;background:var(--b);color:#fff;font-family:var(--pixel);font-size:24px}
+  .content-body table.info{border-collapse:collapse;width:100%}
+  .content-body .info th,.content-body .info td{padding:9px 12px;border-bottom:2px dashed var(--m);text-align:left;vertical-align:top}
+  .content-body .info th{width:30%;color:var(--ar);white-space:nowrap}
+  .content-body .news{display:flex;gap:16px;align-items:flex-start;padding:10px 0;border-bottom:2px dashed var(--m)}
+  .content-body .news .date{font-family:var(--pixel);font-size:26px;color:var(--ar);min-width:80px}
+  .content-body .news p{margin:2px 0 0;font-size:.9em}
+  .content-body details{background:var(--it);border:3px solid var(--m);border-radius:10px;padding:8px 14px;margin-bottom:10px}
+  .content-body summary{cursor:pointer;font-weight:700;color:var(--ar)}
+  .content-body details p{margin:8px 0 0}
+  .item .txt{flex:1;padding-right:10px;line-height:1.2}
+
+  /* Chỉnh vị trí chữ trên 4 thẻ */
+.card b{position:relative;
+font-family:'VT323', monospace;
+ -webkit-text-stroke:0.5px #fff; 
+}
+
+.c-yellow b{ left:0px; top:25px; }  /* TRANG CHỦ */
+.c-pink   b{ left:0px; top:32px; }  /* KHÁM PHÁ IJC */
+.c-blue   b{ left:0px; top:25px; }  /* HỌC TẬP */
+.c-purple b{ left:0px; top:29px; }  /* ĐỜI SỐNG SINH VIÊN */
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+<div class="view" id="home">
+  <!-- Phong cảnh pixel (bầu trời, mây, toà nhà, cây, vỉa hè) được vẽ bằng JS bên dưới -->
+  <div id="scene"></div>
+
+  <!--
+    ẢNH THAY THẾ PHONG CẢNH: đặt các file ảnh cùng thư mục với index.html.
+    Nên dùng PNG nền trong suốt để ghép ảnh tự nhiên.
+    Có thể chỉnh vị trí/kích thước trong CSS .asset-tree-large-left, .asset-tree-small-left, .asset-building...
+  -->
+  <div class="scene-assets" aria-hidden="true">
+    <!-- Thay YOUR_SIDEWALK_IMAGE.png bằng tên file ảnh vỉa hè của bạn -->
+    <img class="sidewalk-image" src="sidewalk.png" alt="">
+    <img class="scene-asset asset-tree-large-left" src="tree-large.png" alt="">
+    <img class="scene-asset asset-tree-large-right" src="tree-large.png" alt="">
+    <img class="scene-asset asset-tree-small-left" src="tree-small.png" alt="">
+    <img class="scene-asset asset-tree-small-right" src="tree-small.png" alt="">
+    <img class="scene-asset asset-building" src="building.png" alt="">
+    <img class="scene-asset asset-bush-left" src="bush-left.png" alt="">
+    <img class="scene-asset asset-bush-right" src="bush-right.png" alt="">
+  </div>
+
+  <!-- Logo -->
+  <div class="logo image-slot logo-slot">
+    <img src="ijc-start-logo.png" alt="IJC START!">
+  </div>
+
+  <!-- Nổi bật -->
+  <div class="hl">
+    <div class="hl-head">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="hl-title">Nổi bật</span>
+    </div>
+    <a class="hl-btn hl-admission" href="#de-an-tuyen-sinh"><span>Đề án tuyển sinh</span></a>
+    <a class="hl-btn hl-schedule" href="#lich-sinh-hoat"><span>Lịch sinh hoạt<br>công dân</span></a>
+  </div>
+
+  <!-- Tìm kiếm -->
+  <form class="search" onsubmit="event.preventDefault()">
+    <input type="text" placeholder="Từ người lạ thành người nhà" aria-label="Tìm kiếm">
+  </form>
+
+  <!-- Chào mừng -->
+  <div class="bubble">
+    <img src="welcome-panel.png" alt="Welcome panel" class="welcome-panel-img">
+    <span class="l">CHÀO MỪNG</span>
+    <span class="l">TÂN SINH VIÊN</span>
+    <span class="k">K47</span>
+  </div>
+
+  <!-- 4 thẻ thư mục -->
+  <nav class="cards">
+    <a class="card c-yellow" href="#trang-chu">
+      <img class="card-image" src="trang_chu.png" alt="">
+      <div class="tab"></div>
+      <div class="body"><b>TRANG CHỦ</b></div>
+    </a>
+    <a class="card c-pink" href="#kham-pha">
+      <img class="card-image" src="kham_pha.png" alt="">
+      <div class="tab"></div>
+      <div class="body"><b>KHÁM PHÁ<br>IJC</b></div>
+    </a>
+    <a class="card c-blue" href="#hoc-tap">
+      <img class="card-image" src="hoc_tap.png" alt="">
+      <div class="tab"></div>
+      <div class="body"><b>HỌC TẬP</b></div>
+    </a>
+    <a class="card c-purple" href="#doi-song">
+      <img class="card-image" src="doi_song.png" alt="">
+      <div class="tab"></div>
+      <div class="body"><b>ĐỜI SỐNG<br>SINH VIÊN</b></div>
+    </a>
+  </nav>
+
+  <!-- Thanh dưới -->
+  <div class="bar">
+    <a href="#tin-tuc"><img class="nav-events-icon" src="events-news-icon.png" alt=""><span class="nav-events-text">Sự kiện và tin tức</span></a>
+    <span class="sep"></span>
+    <a href="#tan-sinh-vien"><img class="nav-freshman-icon" src="freshman-corner-icon.png" alt=""><span class="nav-freshman-text">Góc tân sinh viên</span></a>
+  </div>
+
+  <!-- Hai ảnh lấp lánh ở góc trên phải và góc dưới trái của bảng Nổi bật -->
+  <span class="sparkle" style="left:420px;top:68px;width:55px;height:55px"><img src="sparkle.png" alt=""></span>
+  <span class="sparkle" style="left:140px;top:260px;width:55px;height:55px"><img src="sparkle.png" alt=""></span>
+
+</div><!-- /home -->
+
+<!-- ===== Trang con (dùng chung cho 6 mục, đổi màu theo chủ đề) ===== -->
+<div class="view sub" id="sub" hidden>
+  <div id="scene2"></div>
+  <div class="logo small image-slot logo-slot">
+    <img src="ijc-start-logo.png" alt="IJC START!">
+  </div>
+  <a class="back" href="#" aria-label="Quay lại trang chủ" data-sprite="back" data-px="4"></a>
+
+  <div class="sidebar" id="sidebar"></div>
+  <div class="s-title" id="sTitle"><span id="sTitleText">TRANG CHỦ</span></div>
+  <div class="items" id="items">
+    <button class="item active"><span class="txt"></span><span data-sprite="chev" data-px="4"></span></button>
+    <button class="item"><span class="txt"></span><span data-sprite="chev" data-px="4"></span></button>
+    <button class="item"><span class="txt"></span><span data-sprite="chev" data-px="4"></span></button>
+    <button class="item"><span class="txt"></span><span data-sprite="chev" data-px="4"></span></button>
+  </div>
+  <button class="nav-btn prev" id="prevBtn" aria-label="Trước"><svg viewBox="0 0 20 20" width="26" height="26"><path d="M13 4 L6 10 L13 16 Z" fill="none" stroke="#5a4a3a" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  <button class="nav-btn next" id="nextBtn" aria-label="Sau"><svg viewBox="0 0 20 20" width="26" height="26"><path d="M7 4 L14 10 L7 16 Z" fill="none" stroke="#5a4a3a" stroke-width="2" stroke-linejoin="round"/></svg></button>
+
+  <div class="panel" id="panel"></div>
+  <div class="content" id="content">
+    <div class="content-body" id="contentBody"></div>
+    <button class="zoom" id="zoomBtn" aria-label="Phóng to">
+      <span class="z-open" data-sprite="expand" data-px="3"></span>
+      <span class="z-close" data-sprite="collapse" data-px="3"></span>
+    </button>
+  </div>
+  <div class="bush-front" id="bushFront"></div>
+</div>
+
+  <div class="frame"></div>
+</div>
+
+<script>
+/* ---------- Tiện ích ---------- */
+const rnd = (i, j, s = 1) => { const x = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return x - Math.floor(x); };
+const R = (x, y, w, h, fill, stroke, sw) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}"` : ''}/>`;
+
+/* Vẽ sprite từ lưới ký tự */
+function sprite(rows, pal, px) {
+  const h = rows.length, w = Math.max(...rows.map(r => r.length));
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * px}" height="${h * px}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">`;
+  rows.forEach((r, y) => {
+    let x = 0;
+    while (x < r.length) {
+      const c = r[x];
+      if (c === '.' || !pal[c]) { x++; continue; }
+      let e = x; while (e < r.length && r[e] === c) e++;
+      s += `<rect x="${x}" y="${y}" width="${e - x}" height="1" fill="${pal[c]}"/>`;
+      x = e;
+    }
+  });
+  return s + '</svg>';
+}
+
+/* Khối pixel hữu cơ (mây, tán cây, bụi cỏ) ghép từ các hình tròn */
+function blob({ cols, rows, circles, pal, light = [-0.55, -0.83], speck = 0, seed = 1, shadeBottom = 0 }) {
+  const g = [];
+  for (let j = 0; j < rows; j++) {
+    g[j] = [];
+    for (let i = 0; i < cols; i++) {
+      let best = -1e9, n = null;
+      for (const [cx, cy, r] of circles) {
+        const dx = i + .5 - cx, dy = j + .5 - cy, m = r - Math.hypot(dx, dy);
+        if (m > best) { best = m; n = [dx / r, dy / r]; }
+      }
+      g[j][i] = best >= 0 ? n : null;
+    }
+  }
+  let s = '';
+  for (let j = 0; j < rows; j++) {
+    const row = [];
+    for (let i = 0; i < cols; i++) {
+      const c = g[j][i];
+      if (!c) { row.push(null); continue; }
+      const edge = !(g[j - 1] && g[j - 1][i]) || !(g[j + 1] && g[j + 1][i]) || !g[j][i - 1] || !g[j][i + 1];
+      if (edge) { row.push(pal.o); continue; }
+      let v = c[0] * light[0] + c[1] * light[1] + (rnd(i, j, seed) - .5) * .2;
+      let col = v > .42 ? pal.hi : v < -.15 ? pal.sh : pal.mid;
+      if (shadeBottom && j > rows * shadeBottom && col !== pal.sh) col = pal.sh;
+      if (speck && col === pal.mid && rnd(i + 7, j + 3, seed) < speck) col = pal.hi;
+      row.push(col);
+    }
+    let i = 0;
+    while (i < cols) {
+      if (!row[i]) { i++; continue; }
+      let e = i; while (e < cols && row[e] === row[i]) e++;
+      s += `<rect x="${i}" y="${j}" width="${e - i}" height="1" fill="${row[i]}"/>`;
+      i = e;
+    }
+  }
+  return s;
+}
+const mirror = (circles, cols) => circles.map(([x, y, r]) => [cols - x, y, r]);
+
+function star(cx, cy, r) {
+  const p = [];
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .42 : r;
+    p.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1));
+  }
+  return p.join(' ');
+}
+function stepRect(x, y, w, h, s, fill, stroke, sw) {
+  const p = [[x+2*s,y],[x+w-2*s,y],[x+w-2*s,y+s],[x+w-s,y+s],[x+w-s,y+2*s],[x+w,y+2*s],[x+w,y+h],[x,y+h],[x,y+2*s],[x+s,y+2*s],[x+s,y+s],[x+2*s,y+s]];
+  return `<polygon points="${p.map(q => q.join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+}
+
+/* ---------- Bảng màu ---------- */
+const CLOUD = { o: '#a9d3f5', hi: '#ffffff', mid: '#ffffff', sh: '#dcefff' };
+const LEAF  = { o: '#1f5a2a', hi: '#a3e05f', mid: '#5cbf3a', sh: '#2f8a35' };
+const K = '#5e4126', W = '#f8eccf', S = '#ead7ab', T = '#fffaf0', G = '#3b84da', GD = '#245aa5', GL = '#a8d8fb';
+
+function win(x, y, w, h) {
+  return R(x, y, w, h, G, K, 3) +
+         R(x + 4, y + 4, Math.round(w * .32), Math.round(h * .3), GL) +
+         R(x + w / 2 - 1.5, y, 3, h, GD) +
+         R(x, Math.round(y + h * .55), w, 3, GD);
+}
+
+/* ---------- Dựng phong cảnh ---------- */
+function buildScene() {
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="810" viewBox="0 0 1400 810" shape-rendering="crispEdges">`;
+
+  // Bầu trời phân dải màu
+  const sky = ['#2a86e6','#3591ea','#409cee','#4ba7f1','#57b2f4','#64bcf6','#72c6f8','#82cff9','#93d8fb','#a5e0fc'];
+  sky.forEach((c, k) => s += R(0, k * 62, 1400, 62, c));
+
+  // Ô pixel lấp lánh ở hai góc trên
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 10; j++) {
+    if ((i + j) % 2) continue;
+    const p = 1 - (i / 16 + j / 10) * .85;
+    if (rnd(i, j, 3) < p) s += R(10 + i * 10, 10 + j * 10, 8, 8, '#b9e0ff', null) .replace('/>', ' opacity=".5"/>');
+  }
+
+  // Mây: bông xốp, không viền tối, đổ bóng nhiều tầng trắng → xanh lavender, có dither pixel giữa các tầng
+  const CLOUD_TONES = ['#ffffff', '#f1f5fe', '#dce5f8', '#c3d0f0', '#a9b9e6'];
+  const cloud = (x, y, px, cols, rows, circles, cls) => {
+    let r = '';
+    for (let j = 0; j < rows; j++) {
+      const row = [];
+      for (let i = 0; i < cols; i++) {
+        let best = -1e9, n = null;
+        for (const [cx, cy, rr] of circles) {
+          const dx = i + .5 - cx, dy = j + .5 - cy, m = rr - Math.hypot(dx, dy);
+          if (m > best) { best = m; n = [dx / rr, dy / rr]; }
+        }
+        if (best < 0) { row.push(null); continue; }
+        // sáng ở đỉnh từng cụm, tối dần về đáy cả đám mây
+        let v = 0.35 + n[1] * 1.3 + n[0] * 0.3 + (j / rows) * 1.6;
+        v = Math.max(0, v) * 1.45;
+        let k = Math.floor(v), f = v - k;
+        if (f > .6 && (i + j) % 2 === 0) k++;          // dither giữa hai tầng
+        row.push(CLOUD_TONES[Math.min(k, CLOUD_TONES.length - 1)]);
+      }
+      let i = 0;
+      while (i < cols) {
+        if (!row[i]) { i++; continue; }
+        let e = i; while (e < cols && row[e] === row[i]) e++;
+        r += `<rect x="${i}" y="${j}" width="${e - i}" height="1" fill="${row[i]}"/>`;
+        i = e;
+      }
+    }
+    return `<g class="cloud ${cls || ''}"><g transform="translate(${x},${y}) scale(${px})">${r}</g></g>`;
+  };
+  // đám mây lớn bên trái (sau hộp "Nổi bật")
+  s += cloud(-24, 58, 8, 44, 25, [[7,12,6],[13,8,6.5],[20,5.5,7],[27,8,6.5],[34,11,5.5],[40,15,4],
+                                   [4,18,6],[13,16,8],[24,15,8.5],[34,17,6.5],[41,20,4],
+                                   [9,22,5],[19,22,5.5],[29,22,5],[37,22,4]]);
+  // dải mây mỏng giữa trời
+  s += `<g class="cloud slow">${R(478, 196, 34, 5, '#e3f1ff') + R(508, 191, 40, 5, '#ffffff') + R(546, 186, 14, 5, '#e3f1ff')}</g>`;  // 1 vệt trắng mảnh
+  // --- Góc trên bên phải ---
+  // nền chấm pixel kiểu halftone, dày dần về mép phải
+  const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  for (let gx = 0; gx * 10 + 1000 < 1390; gx++) for (let gy = 0; gy * 10 + 10 < 345; gy++) {
+    const x = 1000 + gx * 10, y = 10 + gy * 10;
+    let p = 0.55 * Math.pow(Math.min(1, (x - 1000) / 330), 1.3) * (1 - Math.max(0, (y - 240) / 105));
+    if (p > 0 && BAYER[gy % 4][gx % 4] < p * 16) s += `<rect x="${x}" y="${y}" width="5" height="5" fill="#b3dcfc" opacity=".6"/>`;
+  }
+  // vệt mây mảnh chéo lên
+  const streak = (x, y, n, c) => { let r = ''; for (let k = 0; k < n; k++) r += R(x + k * 12, y - k * 6, 16, 6, c); return r; };
+  s += streak(1000, 58, 5, '#c6e3fc') + streak(1030, 64, 6, '#e3f1ff');
+  s += streak(818, 166, 4, '#c6e3fc') + streak(850, 160, 4, '#e3f1ff');
+  // mây nhỏ
+  s += cloud(1140, 208, 6, 14, 6, [[4,4.5,3],[8,3.5,3.5],[11,4.5,2.5]], 'slow');
+  s += cloud(1306, 180, 6, 16, 8, [[4,6,3],[8,4,4],[12,5,3.5],[15,6,2.5]]);
+
+  // Cột cờ + cờ pixel uốn sóng (3 khung hình luân phiên tạo hiệu ứng bay)
+  const flagFrame = (phase) => {
+    const W = 22, H = 13, cells = {};
+    const off = c => Math.round(1.6 * Math.sin(c / W * Math.PI * 1.8 + phase) * Math.min(1, c / 4));
+    const slope = c => off(c + 1) - off(c - 1);
+    const starPts = star(10.5, 0, 4.8).split(' ').map(p => p.split(',').map(Number));
+    const inStar = (x, y) => { let inside = false; for (let i = 0, j = starPts.length - 1; i < starPts.length; j = i++) {
+      const [xi, yi] = starPts[i], [xj, yj] = starPts[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; } return inside; };
+    let r = '';
+    for (let c = 0; c < W; c++) {
+      const o = off(c), top = 2 + o, bot = top + H;
+      for (let y = top; y <= bot; y++) {
+        let col;
+        if (y === top || y === bot || c === W - 1) col = '#5a1414';
+        else if (inStar(c + .5, y - (2 + off(11)) - H / 2 + .5)) col = (y - (2 + off(11))) > H / 2 + 1 ? '#f0a800' : '#ffd400';
+        else col = slope(c) > 0 ? '#b81c16' : slope(c) < 0 ? '#ef4a3f' : '#e0281e';
+        r += `<rect x="${c}" y="${y}" width="1" height="1" fill="${col}"/>`;
+      }
+    }
+    return r;
+  };
+
+  // Tòa nhà được chèn bằng ảnh building.png ở lớp .scene-assets.
+
+  // Vỉa hè trang chủ được thay bằng ảnh sidewalk trong .scene-assets.
+
+  // Cây và bụi cây được chèn bằng các ảnh PNG trong lớp .scene-assets.
+
+  document.getElementById('scene').innerHTML = s + '</svg>';
+
+  // ===== Phông nền trang con: trời, chấm pixel hai bên, mây hai mép, vỉa hè, bụi cây hai góc =====
+  let t = `<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="810" viewBox="0 0 1400 810" shape-rendering="crispEdges">`;
+  ['#1f7fe8','#2a88ea','#3592ed','#409cef','#4ca6f1','#58b0f3','#66baf5','#74c3f7','#83ccf8','#93d4f9','#a3dcfa'].forEach((c, k) => t += R(0, k * 60, 1400, 60, c));
+  const dots = (x0, x1, y0, y1, dens) => {
+    for (let x = x0; x < x1; x += 10) for (let y = y0; y < y1; y += 10) {
+      const p = dens(x, y);
+      if (p > 0 && BAYER[(y / 10) % 4][(x / 10) % 4] < p * 16) t += `<rect x="${x}" y="${y}" width="5" height="5" fill="#b3dcfc" opacity=".6"/>`;
+    }
+  };
+  dots(10, 340, 10, 620, (x, y) => .6 * Math.pow(1 - (x - 10) / 330, 1.1) * (1 - Math.max(0, (y - 480) / 140)));
+  dots(1060, 1390, 10, 620, (x, y) => .6 * Math.pow((x - 1060) / 330, 1.1) * (1 - Math.max(0, (y - 480) / 140)));
+  t += cloud(-40, 54, 8, 18, 20, [[5,8,5],[10,6,5],[13,11,4],[6,14,6],[12,16,4]]);
+  t += cloud(-40, 420, 8, 16, 18, [[5,7,5],[11,6,4],[13,11,4],[6,13,6],[11,15,5]], 'slow');
+  t += cloud(1330, 170, 6, 14, 8, [[4,5,3],[8,3.5,3.5],[11,5,2.5]], 'slow');
+  t += cloud(1320, 510, 8, 14, 14, [[5,8,4],[9,6,4.5],[11,10,4],[5,12,4]]);
+  t += streak(920, 118, 5, '#c6e3fc') + streak(950, 124, 6, '#e3f1ff') + streak(1050, 50, 4, '#c6e3fc') + streak(1080, 56, 4, '#e3f1ff');
+  t += R(1330, 296, 30, 5, '#e3f1ff');
+  // tường thấp + vỉa hè
+  t += R(0, 640, 1400, 6, '#e9ebef') + R(0, 646, 1400, 12, '#cfd3da') + R(0, 658, 1400, 4, '#a9aeb8');
+  t += R(0, 662, 1400, 150, '#c3c8d1');
+  [702, 748, 794].forEach((y, k) => {
+    t += R(0, y, 1400, 3, '#acb2bd');
+    for (let x = (k % 2) * 60; x < 1400; x += 120) t += R(x, y - 40, 3, 40, '#acb2bd');
+  });
+  document.getElementById('scene2').innerHTML = t + '</svg>';
+  // bụi cây tròn xanh non ở hai góc — nằm TRƯỚC khung (che góc dưới như thiết kế)
+  const LIME = { o: '#4fae36', hi: '#c4ef7a', mid: '#86d64e', sh: '#5cb83c' };
+  const limeC = [[5,6,7],[12,10,7],[19,16,6],[3,14,7],[12,17,7],[22,21,5]];
+  let bf = `<svg width="1400" height="810" viewBox="0 0 1400 810" shape-rendering="crispEdges">`;
+  bf += `<g transform="translate(-14,606) scale(10)">${blob({ cols: 28, rows: 21, circles: limeC, pal: LIME, speck: .06, seed: 21 })}</g>`;
+  bf += `<g transform="translate(1414,606) scale(-10,10)">${blob({ cols: 28, rows: 21, circles: limeC, pal: LIME, speck: .06, seed: 23 })}</g>`;
+  document.getElementById('bushFront').innerHTML = bf + '</svg>';
+}
+
+/* ---------- Sprite cho icon ---------- */
+const SPRITES = {
+  back: [[
+    '....kk.........',
+    '...kyk.........',
+    '..kyykkkkkkkk..',
+    '.kyyyyyyyyyyyk.',
+    'kyyyyyyyyyyyyyk',
+    '.kyyykkkkkkyyyk',
+    '..kyyk.....kyyk',
+    '...kk......kyyk',
+    '...........kyyk',
+    '....kkkkkkkyyyk',
+    '....kyyyyyyyyk.',
+    '....kkkkkkkkkk.'], { k: '#7a3e12', y: '#f7d9a0' }],
+  chev: [[
+    'kk....',
+    'kkk...',
+    '.kkk..',
+    '..kkk.',
+    '.kkk..',
+    'kkk...',
+    'kk....'], { k: 'currentColor' }],
+  expand: [[
+    'ddddddd.......',
+    'doooood.......',
+    'doddddd.......',
+    'dod...........',
+    'dod...........',
+    'dod...........',
+    'ddd...........',
+    '...........ddd',
+    '...........dod',
+    '...........dod',
+    '...........dod',
+    '.......dddddod',
+    '.......doooood',
+    '.......ddddddd'], { d: '#7a2e0e', o: '#e07a2a' }],
+  collapse: [[
+    '....ddd.......',
+    '....dod.......',
+    '....dod.......',
+    '....dod.......',
+    'dddddod.......',
+    'doooood.......',
+    'ddddddd.......',
+    '.......ddddddd',
+    '.......doooood',
+    '.......doddddd',
+    '.......dod....',
+    '.......dod....',
+    '.......dod....',
+    '.......ddd....'], { d: '#7a2e0e', o: '#e07a2a' }]
+};
+function paintSprites() {
+  document.querySelectorAll('[data-sprite]').forEach(el => {
+    const def = SPRITES[el.dataset.sprite];
+    if (def) el.innerHTML = sprite(def[0], def[1], +el.dataset.px || 4);
+  });
+}
+
+/* ---------- Co giãn theo cửa sổ ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1400, innerHeight / 810);
+  document.getElementById('stage').style.setProperty('--s', s);
+}
+
+/* ---------- Khung trang con (SVG pixel, màu lấy từ biến CSS của chủ đề) ---------- */
+function stepped(x, y, w, h, st, n, c = { tl: 1, tr: 1, br: 1, bl: 1 }) {
+  const rel = [[0, n * st]];
+  for (let k = 1; k <= n; k++) rel.push([k * st, (n - k + 1) * st], [k * st, (n - k) * st]);
+  const rev = rel.slice().reverse(), pts = [];
+  (c.tl ? rel : [[0, 0]]).forEach(([dx, dy]) => pts.push([x + dx, y + dy]));
+  (c.tr ? rev : [[0, 0]]).forEach(([dx, dy]) => pts.push([x + w - dx, y + dy]));
+  (c.br ? rel : [[0, 0]]).forEach(([dx, dy]) => pts.push([x + w - dx, y + h - dy]));
+  (c.bl ? rev : [[0, 0]]).forEach(([dx, dy]) => pts.push([x + dx, y + h - dy]));
+  return pts.map(q => q.join(',')).join(' ');
+}
+const poly = (pts, fill, stroke) => `<polygon points="${pts}" style="fill:var(${fill})${stroke ? `;stroke:var(${stroke});stroke-width:5` : ''}"/>`;
+const box = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:var(${fill})"/>`;
+const svgWrap = (w, h, inner) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${inner}</svg>`;
+
+function buildPanels() {
+  // cột trái
+  document.getElementById('sidebar').innerHTML = svgWrap(347, 690,
+    poly(stepped(30, 3, 232, 50, 6, 2, { tl: 1, tr: 1 }), '--m', '--b') +
+    poly(stepped(3, 36, 341, 651, 6, 3), '--m', '--b') +
+    box(42, 12, 208, 8, '--l') +
+    box(10, 60, 10, 600, '--l') + box(10, 668, 327, 12, '--d') +
+    // viền trong (đường thứ hai chạy song song mép ngoài)
+    `<polygon points="${stepped(26, 52, 296, 608, 6, 2)}" style="fill:none;stroke:var(--b);stroke-width:3"/>`);
+  // khung nội dung bên phải (có tab phía trên)
+  document.getElementById('panel').innerHTML = svgWrap(896, 648,
+    poly(stepped(536, 3, 272, 46, 6, 2, { tl: 1, tr: 1 }), '--m', '--b') +
+    poly(stepped(3, 34, 890, 611, 6, 3), '--m', '--b') +
+    box(548, 12, 248, 8, '--l') + box(14, 620, 868, 14, '--d'));
+  // ô tiêu đề
+  const st = document.getElementById('sTitle');
+  st.insertAdjacentHTML('afterbegin', svgWrap(282, 78, poly(stepped(3, 3, 276, 72, 6, 2), '--l', '--b') + box(14, 10, 254, 6, '--it')));
+}
+
+/* ---------- NỘI DUNG CÁC TRANG CON ----------
+   Mỗi trang có 4 mục. Chỗ nào đánh dấu <mark>…</mark> là thông tin cần điền/cập nhật thật. */
+const CONTENT = {
+  'trang-chu': [
+    { label: 'Lời chào K47', html: `
+      <h2>Chào mừng tân sinh viên K47!</h2>
+      <p class="lead">Từ hôm nay, bạn chính thức là một thành viên của gia đình <b>Viện Báo chí – Truyền thông (IJC)</b>, Học viện Báo chí và Tuyên truyền.</p>
+      <p>Trang này là "bản đồ nhỏ" giúp bạn làm quen nhanh với IJC: Viện mình là ai, học hành ra sao, sống thế nào ở Hà Nội và cần chuẩn bị gì cho những ngày đầu.</p>
+      <div class="note">✦ Thông điệp mùa nhập học: <b>"Từ người lạ thành người nhà"</b>.</div>` },
+    { label: 'Giới thiệu IJC', html: `
+      <h2>IJC là ai?</h2>
+      <p><b>Viện Báo chí – Truyền thông</b> là đơn vị đào tạo báo chí của Học viện Báo chí và Tuyên truyền (AJC).</p>
+      <ul>
+        <li>Tiền thân là <b>Khoa Báo chí</b>, ra đời ngày <b>16/01/1962</b>.</li>
+        <li>Tháng <b>01/2019</b>, Viện được thành lập trên cơ sở hợp nhất Khoa Báo chí và Viện Nghiên cứu Báo chí Truyền thông của Học viện.</li>
+        <li>Đào tạo ngành <b>Báo chí</b> (cử nhân, 4 năm) với nhiều chuyên ngành như Báo in, Báo truyền hình…</li>
+      </ul>` },
+    { label: 'Cách dùng trang', html: `
+      <h2>Dùng trang này thế nào?</h2>
+      <ul>
+        <li><b>4 thẻ thư mục</b> ở trang chủ: Trang chủ, Khám phá IJC, Học tập, Đời sống sinh viên.</li>
+        <li><b>Thanh dưới cùng</b>: Sự kiện và tin tức, Góc tân sinh viên.</li>
+        <li>Chọn mục ở <b>cột bên trái</b>, hoặc bấm ◁ ▷ để chuyển qua lại.</li>
+        <li>Bấm biểu tượng <b>2 góc</b> ở góc phải để phóng to khung đọc, bấm lần nữa để thu nhỏ.</li>
+        <li>Mũi tên <b>quay lại</b> ở góc trên bên phải đưa bạn về trang chủ.</li>
+      </ul>` },
+    { label: 'Liên hệ', html: `
+      <h2>Liên hệ</h2>
+      <table class="info">
+        <tr><th>Địa chỉ</th><td>Học viện Báo chí và Tuyên truyền, 36 Xuân Thủy, Cầu Giấy, Hà Nội</td></tr>
+        <tr><th>Văn phòng Viện</th><td><mark>Phòng / tầng – cần điền</mark></td></tr>
+        <tr><th>Email</th><td><mark>email của Viện – cần điền</mark></td></tr>
+        <tr><th>Fanpage</th><td><mark>link fanpage – cần điền</mark></td></tr>
+      </table>` }
+  ],
+  'kham-pha': [
+    { label: 'Lịch sử hình thành', html: `
+      <h2>Hành trình hơn 60 năm</h2>
+      <div class="timeline">
+        <div><span>16/01/1962</span>Khoa Báo chí ra đời, cùng thời điểm thành lập Học viện.</div>
+        <div><span>01/2019</span>Hợp nhất Khoa Báo chí và Viện Nghiên cứu Báo chí Truyền thông, thành lập Viện.</div>
+        <div><span>Hôm nay</span>Viện Báo chí – Truyền thông tiếp tục đào tạo các thế hệ nhà báo, người làm truyền thông.</div>
+      </div>` },
+    { label: 'Sứ mạng & tầm nhìn', html: `
+      <h2>Sứ mạng &amp; tầm nhìn</h2>
+      <p>Viện hướng tới trở thành <b>đơn vị hàng đầu Việt Nam</b> trong lĩnh vực báo chí – truyền thông, đồng thời xây dựng uy tín học thuật trong khu vực.</p>
+      <div class="note">✦ Tinh thần chung: học vững lý luận, giỏi thực hành, làm nghề có trách nhiệm.</div>` },
+    { label: 'Chuyên ngành', html: `
+      <h2>Chuyên ngành đào tạo</h2>
+      <p>Ngành <b>Báo chí</b> – mã ngành <b>7320101</b>, thời gian đào tạo <b>4 năm</b>, văn bằng Cử nhân Báo chí.</p>
+      <div class="chips"><span>Báo in</span><span>Báo truyền hình</span><span><mark>+ các chuyên ngành khác</mark></span></div>
+      <p class="small">Danh sách đầy đủ xem trong đề án tuyển sinh năm hiện hành của Học viện.</p>` },
+    { label: 'Khuôn viên', html: `
+      <h2>Khuôn viên Học viện</h2>
+      <p>Học viện nằm tại <b>36 Xuân Thủy, Cầu Giấy, Hà Nội</b> – khu vực tập trung nhiều trường đại học, rất tiện đi lại.</p>
+      <ul>
+        <li>Giảng đường &amp; phòng học: <mark>tên nhà / tòa – cần điền</mark></li>
+        <li>Thư viện: <mark>vị trí, giờ mở cửa – cần điền</mark></li>
+        <li>Phòng thực hành của Viện: <mark>cần điền</mark></li>
+      </ul>` }
+  ],
+  'hoc-tap': [
+    { label: 'Học theo tín chỉ', html: `
+      <h2>Học theo tín chỉ là gì?</h2>
+      <ul>
+        <li>Mỗi môn học (học phần) có số <b>tín chỉ</b> nhất định; tích lũy đủ tín chỉ theo chương trình thì được xét tốt nghiệp.</li>
+        <li>Điểm học phần thường gồm điểm chuyên cần, giữa kỳ và cuối kỳ – xem kỹ <b>đề cương</b> ngay buổi đầu.</li>
+        <li>Theo dõi điểm trung bình tích lũy mỗi kỳ để biết mình đang ở đâu.</li>
+      </ul>` },
+    { label: 'Đăng ký học phần', html: `
+      <h2>Đăng ký học phần</h2>
+      <div class="steps">
+        <div><b>1</b>Đăng nhập cổng thông tin đào tạo: <mark>link – cần điền</mark></div>
+        <div><b>2</b>Xem danh sách lớp học phần mở trong kỳ</div>
+        <div><b>3</b>Chọn lớp, kiểm tra trùng lịch</div>
+        <div><b>4</b>Xác nhận và chụp lại kết quả đăng ký</div>
+      </div>
+      <p class="small">Năm nhất thường được xếp sẵn lịch học – hỏi lớp trưởng / cố vấn học tập nếu chưa rõ.</p>` },
+    { label: 'Thư viện & tài liệu', html: `
+      <h2>Thư viện &amp; tài liệu</h2>
+      <ul>
+        <li>Làm thẻ thư viện sớm để mượn giáo trình.</li>
+        <li>Đọc báo mỗi ngày – với dân báo chí, đây là "bài tập về nhà" quan trọng nhất.</li>
+        <li>Lưu tài liệu theo từng môn trên Drive, đặt tên file rõ ràng.</li>
+      </ul>` },
+    { label: 'Bí kíp học tốt', html: `
+      <h2>Bí kíp năm nhất</h2>
+      <ul>
+        <li><b>Đi học đầy đủ</b>: điểm chuyên cần là điểm dễ lấy nhất.</li>
+        <li><b>Viết thật nhiều</b>: tin, bài, caption, kịch bản… viết càng nhiều càng lên tay.</li>
+        <li><b>Hỏi anh chị khóa trên</b>: kinh nghiệm môn học, giảng viên, tài liệu.</li>
+        <li><b>Làm nhóm có kế hoạch</b>: chia việc rõ, đặt hạn sớm hơn hạn nộp.</li>
+      </ul>` }
+  ],
+  'doi-song': [
+    { label: 'Câu lạc bộ', html: `
+      <h2>Câu lạc bộ &amp; đội nhóm</h2>
+      <p>Tham gia CLB là cách nhanh nhất để có bạn mới và rèn kỹ năng nghề.</p>
+      <div class="chips"><span>Báo chí – viết</span><span>Nhiếp ảnh</span><span>MC – dẫn chương trình</span><span>Truyền thông – sự kiện</span><span>Văn nghệ</span></div>
+      <p class="small"><mark>Tên CLB cụ thể và lịch tuyển thành viên – cần điền</mark></p>` },
+    { label: 'Chỗ ở', html: `
+      <h2>Ký túc xá &amp; nhà trọ</h2>
+      <ul>
+        <li>Ký túc xá: <mark>thông tin đăng ký – cần điền</mark></li>
+        <li>Thuê trọ quanh Cầu Giấy: xem phòng trực tiếp, đọc kỹ hợp đồng, hỏi rõ tiền điện nước.</li>
+        <li>Đi cùng bạn khi xem phòng, không chuyển cọc khi chưa xem tận nơi.</li>
+      </ul>` },
+    { label: 'Ăn uống', html: `
+      <h2>Ăn gì quanh trường?</h2>
+      <p>Khu Xuân Thủy – Cầu Giấy có rất nhiều quán ăn sinh viên giá mềm.</p>
+      <ul>
+        <li>Bữa sáng: bánh mì, xôi, phở quanh cổng trường.</li>
+        <li>Bữa trưa: cơm văn phòng, bún, cơm rang.</li>
+        <li><mark>Quán "ruột" do anh chị khóa trên giới thiệu – cần điền</mark></li>
+      </ul>` },
+    { label: 'Đi lại', html: `
+      <h2>Đi lại ở Hà Nội</h2>
+      <ul>
+        <li><b>Xe buýt</b>: nhiều tuyến chạy qua đường Xuân Thủy – nên làm vé tháng sinh viên.</li>
+        <li><b>Xe máy / xe đạp</b>: gửi xe đúng nơi quy định, luôn đội mũ bảo hiểm.</li>
+        <li>Dùng app bản đồ để tra tuyến và thời gian trước khi đi.</li>
+      </ul>` }
+  ],
+  'tin-tuc': [
+    { label: 'Tin mới nhất', html: `
+      <h2>Tin mới nhất</h2>
+      <div class="news"><span class="date"><mark>dd/mm</mark></span><div><b><mark>Tiêu đề tin 1</mark></b><p>Tóm tắt ngắn nội dung tin.</p></div></div>
+      <div class="news"><span class="date"><mark>dd/mm</mark></span><div><b><mark>Tiêu đề tin 2</mark></b><p>Tóm tắt ngắn nội dung tin.</p></div></div>
+      <div class="news"><span class="date"><mark>dd/mm</mark></span><div><b><mark>Tiêu đề tin 3</mark></b><p>Tóm tắt ngắn nội dung tin.</p></div></div>` },
+    { label: 'Sự kiện sắp tới', html: `
+      <h2>Sự kiện sắp tới</h2>
+      <div class="news"><span class="date"><mark>dd/mm</mark></span><div><b>Lễ khai giảng</b><p><mark>Thời gian, địa điểm – cần điền</mark></p></div></div>
+      <div class="news"><span class="date"><mark>dd/mm</mark></span><div><b>Chào tân sinh viên K47</b><p><mark>Thời gian, địa điểm – cần điền</mark></p></div></div>` },
+    { label: 'Thông báo', html: `
+      <h2>Thông báo</h2>
+      <ul>
+        <li><mark>Thông báo về lịch học kỳ I – cần điền</mark></li>
+        <li><mark>Thông báo về học phí – cần điền</mark></li>
+        <li><mark>Thông báo về bảo hiểm y tế sinh viên – cần điền</mark></li>
+      </ul>` },
+    { label: 'Đoàn – Hội', html: `
+      <h2>Hoạt động Đoàn – Hội</h2>
+      <p>Đoàn Thanh niên và Hội Sinh viên thường tổ chức các hoạt động tình nguyện, văn nghệ, thể thao và các cuộc thi chuyên môn.</p>
+      <p class="small"><mark>Lịch hoạt động và link đăng ký – cần điền</mark></p>` }
+  ],
+  'tan-sinh-vien': [
+    { label: 'Checklist nhập học', html: `
+      <h2>Checklist nhập học</h2>
+      <ul class="check">
+        <li>Giấy báo trúng tuyển / giấy báo nhập học</li>
+        <li>Căn cước công dân (bản gốc + bản sao)</li>
+        <li>Ảnh thẻ theo kích thước yêu cầu</li>
+        <li>Học bạ, bằng / giấy chứng nhận tốt nghiệp THPT</li>
+        <li><mark>Giấy tờ khác theo hướng dẫn của Học viện – kiểm tra lại</mark></li>
+      </ul>` },
+    { label: 'Sinh hoạt công dân', html: `
+      <h2>Tuần sinh hoạt công dân</h2>
+      <p>Đây là đợt sinh hoạt đầu khóa bắt buộc: phổ biến quy chế học tập, nội quy, quyền lợi và nghĩa vụ của sinh viên.</p>
+      <table class="info">
+        <tr><th>Thời gian</th><td><mark>cần điền</mark></td></tr>
+        <tr><th>Địa điểm</th><td><mark>cần điền</mark></td></tr>
+        <tr><th>Lưu ý</th><td>Đi đúng giờ, mang theo sổ bút; có điểm danh.</td></tr>
+      </table>` },
+    { label: 'Hỏi đáp nhanh', html: `
+      <h2>Hỏi đáp nhanh</h2>
+      <details open><summary>Không biết lớp mình học ở đâu?</summary><p>Xem thời khóa biểu trên cổng thông tin, hoặc hỏi lớp trưởng / cố vấn học tập.</p></details>
+      <details><summary>Bỏ lỡ buổi sinh hoạt công dân thì sao?</summary><p>Liên hệ ngay văn phòng Viện để được hướng dẫn học bù.</p></details>
+      <details><summary>Muốn vào CLB thì làm thế nào?</summary><p>Theo dõi fanpage các CLB trong mùa tuyển thành viên đầu năm.</p></details>` },
+    { label: 'Danh bạ hỗ trợ', html: `
+      <h2>Danh bạ hỗ trợ</h2>
+      <table class="info">
+        <tr><th>Văn phòng Viện</th><td><mark>SĐT / email – cần điền</mark></td></tr>
+        <tr><th>Cố vấn học tập</th><td><mark>cần điền</mark></td></tr>
+        <tr><th>Đoàn – Hội Viện</th><td><mark>fanpage – cần điền</mark></td></tr>
+        <tr><th>Khẩn cấp</th><td>113 (công an) · 114 (cứu hỏa) · 115 (cấp cứu)</td></tr>
+      </table>` }
+  ]
+};
+
+/* ---------- Điều hướng: #trang-chu, #kham-pha, #hoc-tap, #doi-song, #tin-tuc, #tan-sinh-vien ---------- */
+const PAGES = {
+  'trang-chu': 'TRANG CHỦ', 'kham-pha': 'KHÁM PHÁ', 'hoc-tap': 'HỌC TẬP',
+  'doi-song': 'ĐỜI SỐNG', 'tin-tuc': 'TIN TỨC', 'tan-sinh-vien': 'TÂN SINH VIÊN'
+};
+const home = document.getElementById('home'), sub = document.getElementById('sub');
+function route() {
+  const key = location.hash.slice(1);
+  if (PAGES[key]) {
+    sub.dataset.theme = key;
+    document.getElementById('sTitleText').textContent = PAGES[key];
+    document.getElementById('sTitle').style.fontSize = PAGES[key].length > 10 ? '34px' : '44px';
+    sub.classList.remove('expanded');
+    CONTENT[key].forEach((c, i) => items[i].querySelector('.txt').textContent = c.label);
+    select(0);
+    home.hidden = true; sub.hidden = false;
+  } else {
+    sub.hidden = true; home.hidden = false;
+  }
+}
+addEventListener('hashchange', route);
+
+// phóng to / thu nhỏ khung nội dung
+document.getElementById('zoomBtn').addEventListener('click', () => {
+  const on = sub.classList.toggle('expanded');
+  document.getElementById('zoomBtn').setAttribute('aria-label', on ? 'Thu nhỏ' : 'Phóng to');
+});
+// chọn mục bên trái + nút trước/sau
+const items = [...document.querySelectorAll('.item')];
+let cur = 0;
+const select = i => {
+  cur = (i + items.length) % items.length;
+  items.forEach((el, k) => el.classList.toggle('active', k === cur));
+  const key = sub.dataset.theme, body = document.getElementById('contentBody');
+  if (CONTENT[key]) { body.innerHTML = CONTENT[key][cur].html; body.scrollTop = 0; }
+};
+items.forEach((el, i) => el.addEventListener('click', () => select(i)));
+document.getElementById('prevBtn').addEventListener('click', () => select(cur - 1));
+document.getElementById('nextBtn').addEventListener('click', () => select(cur + 1));
+document.querySelector('.back').addEventListener('click', e => { e.preventDefault(); history.pushState('', '', location.pathname + location.search); route(); });
+
+buildScene();
+paintSprites();
+buildPanels();
+route();
+fit();
+addEventListener('resize', fit);
+</script>
+</body>
+</html>
