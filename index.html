@@ -22,7 +22,7 @@
   .stage{
     position:absolute;left:50%;top:50%;
     width:1400px;height:810px;
-    transform:translate(-50%,-50%) scale(var(--s,1));
+    transform:translate(-50%,-50%) scale(var(--sx,1),var(--sy,1));
     overflow:hidden;
   }
   #scene{position:absolute;inset:0}
@@ -56,8 +56,8 @@
 
   .frame{
     position:absolute;inset:0;pointer-events:none;z-index:50;
-    border:10px solid #1d72e6;
-    box-shadow:inset 0 0 0 3px #0f4fae;
+    border:0;
+    box-shadow:none;
   }
   [data-sprite] svg{display:block}
 
@@ -316,6 +316,8 @@
   .showcase-card p{margin:2px 0 8px;font-size:.8em;line-height:1.35}
   .showcase-avatar{height:88px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,var(--m),#fff 75%);color:var(--ar);font-size:30px;font-weight:800}
   .profile-feature{display:grid;grid-template-columns:.8fr 1.4fr;gap:10px;margin-top:12px}
+  .staff-showcase .profile-feature{grid-template-columns:minmax(120px,.8fr) minmax(0,1.2fr) auto;align-items:stretch}
+  .staff-showcase .profile-feature .showcase-pagination{align-self:end;margin-top:0}
   .profile-video{display:grid;place-items:center;min-height:84px;background:linear-gradient(135deg,var(--m),var(--it));border:2px solid var(--m);border-radius:12px;text-align:center}
   .profile-video summary{padding:10px;list-style:none}
   .profile-video summary::-webkit-details-marker{display:none}
@@ -377,6 +379,10 @@
   .events-pagination button{min-width:25px;padding:2px 6px!important}
   .events-pagination button[aria-current="page"]{background:var(--b);border-color:var(--b);color:#fff}
   .events-empty{grid-column:1/-1;padding:12px;text-align:center;color:#6b5a5a}
+  .showcase-pagination{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px}
+  .showcase-pagination button{min-width:30px}
+  .showcase-pagination button:disabled{opacity:.45;cursor:default}
+  .showcase-pagination button[aria-current="page"]{background:var(--b);border-color:var(--b);color:#fff}
   .calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
   .calendar-header button{padding:3px 10px}
   .calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
@@ -820,8 +826,9 @@ function paintSprites() {
 
 /* ---------- Co giãn theo cửa sổ ---------- */
 function fit() {
-  const s = Math.min(innerWidth / 1400, innerHeight / 810);
-  document.getElementById('stage').style.setProperty('--s', s);
+  const stage = document.getElementById('stage');
+  stage.style.setProperty('--sx', innerWidth / 1400);
+  stage.style.setProperty('--sy', innerHeight / 810);
 }
 
 /* ---------- Khung trang con (SVG pixel, màu lấy từ biến CSS của chủ đề) ---------- */
@@ -908,7 +915,7 @@ const CONTENT = {
     { label: 'Đội ngũ giảng viên', html: `
       <h2>Đội ngũ giảng viên IJC</h2>
       <p><b>Viện Báo chí – Truyền thông</b> quy tụ đội ngũ giảng viên và chuyên gia trong lĩnh vực báo chí, truyền thông.</p>
-      <section class="showcase" data-directory>
+      <section class="showcase staff-showcase" data-directory>
         <div class="showcase-head"><div><h3>Gặp gỡ đội ngũ IJC</h3><p class="small">Danh sách minh họa — cập nhật hồ sơ chính thức trước khi công bố.</p></div><span class="showcase-stat">Giảng viên &amp; chuyên gia</span></div>
         <div class="showcase-tools">
           <div class="showcase-filters">
@@ -922,10 +929,17 @@ const CONTENT = {
           <article class="showcase-card" data-category="management"><div class="showcase-avatar">IJC</div><h4>Thông tin lãnh đạo</h4><p>Chức vụ / Bộ môn</p><div class="showcase-meta"><span>Ban lãnh đạo</span></div></article>
           <article class="showcase-card" data-category="lecturer"><div class="showcase-avatar">IJC</div><h4>Hồ sơ giảng viên</h4><p>Chức vụ / Bộ môn</p><div class="showcase-meta"><span>Giảng viên</span><span>Chuyên gia</span></div></article>
           <article class="showcase-card" data-category="lecturer"><div class="showcase-avatar">IJC</div><h4>Giảng viên tiêu biểu</h4><p>Chức vụ / Bộ môn</p><div class="showcase-meta"><span>Giảng viên</span></div></article>
+          <article class="showcase-card" data-category="lecturer"><div class="showcase-avatar">IJC</div><h4>Giảng viên bộ môn</h4><p>Chức vụ / Bộ môn</p><div class="showcase-meta"><span>Giảng viên</span></div></article>
+          <article class="showcase-card" data-category="lecturer"><div class="showcase-avatar">IJC</div><h4>Chuyên gia báo chí</h4><p>Lĩnh vực chuyên môn</p><div class="showcase-meta"><span>Chuyên gia</span></div></article>
+          <article class="showcase-card" data-category="lecturer"><div class="showcase-avatar">IJC</div><h4>Chuyên gia truyền thông</h4><p>Lĩnh vực chuyên môn</p><div class="showcase-meta"><span>Chuyên gia</span></div></article>
+          <article class="showcase-card" data-category="lecturer"><div class="showcase-avatar">IJC</div><h4>Giảng viên thỉnh giảng</h4><p>Chức vụ / Bộ môn</p><div class="showcase-meta"><span>Giảng viên</span></div></article>
+          <article class="showcase-card" data-category="lecturer"><div class="showcase-avatar">IJC</div><h4>Giảng viên thực hành</h4><p>Lĩnh vực chuyên môn</p><div class="showcase-meta"><span>Giảng viên</span></div></article>
+          <article class="showcase-card" data-category="management"><div class="showcase-avatar">IJC</div><h4>Ban lãnh đạo Viện</h4><p>Chức vụ / Bộ môn</p><div class="showcase-meta"><span>Ban lãnh đạo</span></div></article>
         </div>
         <div class="profile-feature">
           <details class="profile-video"><summary>▶<br><b>Video chia sẻ</b></summary><p class="small">Video sẽ được bổ sung khi có nội dung chính thức.</p></details>
           <div class="note"><b>Câu chuyện sinh viên IJC</b><br>Chia sẻ hành trình học tập và sản phẩm nổi bật — bổ sung nhân vật sau khi có nội dung được duyệt.</div>
+          <nav class="showcase-pagination" data-card-pagination aria-label="Trang đội ngũ"></nav>
         </div>
       </section>
       <div class="note">Hồ sơ cá nhân và thông tin chuyên môn sẽ được bổ sung khi có dữ liệu xác thực.</div>` },
@@ -956,7 +970,14 @@ const CONTENT = {
           <article class="showcase-card" data-category="journalism"><div class="showcase-thumb">B</div><h4>Nhóm ngành Báo chí</h4><p>Mã ngành 7320101 · chương trình cử nhân 4 năm.</p><div class="showcase-meta"><span>Báo in</span><span>Báo truyền hình</span></div><details><summary>Xem định hướng</summary><p>Các hướng chuyên môn khác xem trong đề án tuyển sinh của Học viện.</p></details></article>
           <article class="showcase-card" data-category="communication"><div class="showcase-thumb">T</div><h4>Nhóm ngành Truyền thông</h4><p>Tìm hiểu các lĩnh vực đào tạo và thực hành truyền thông.</p><details><summary>Xem định hướng</summary><p>Thông tin chi tiết sẽ cập nhật theo đề án tuyển sinh của Học viện.</p></details></article>
           <article class="showcase-card" data-category="journalism communication"><div class="showcase-thumb">IJC</div><h4>Chương trình đào tạo</h4><p>Tra cứu học phần, tài liệu và sản phẩm sinh viên.</p><div class="showcase-meta"><span>Cập nhật theo chương trình chính thức</span></div></article>
+          <article class="showcase-card" data-category="journalism"><div class="showcase-thumb">B</div><h4>Báo in &amp; báo điện tử</h4><p>Tìm hiểu kỹ năng sản xuất nội dung báo chí.</p><div class="showcase-meta"><span>Báo chí</span></div></article>
+          <article class="showcase-card" data-category="journalism"><div class="showcase-thumb">▶</div><h4>Báo phát thanh &amp; truyền hình</h4><p>Khám phá quy trình sản xuất sản phẩm báo chí đa phương tiện.</p><div class="showcase-meta"><span>Báo chí</span></div></article>
+          <article class="showcase-card" data-category="journalism"><div class="showcase-thumb">✎</div><h4>Kỹ năng tác nghiệp báo chí</h4><p>Thông tin học phần theo chương trình đào tạo hiện hành.</p><div class="showcase-meta"><span>Báo chí</span></div></article>
+          <article class="showcase-card" data-category="communication"><div class="showcase-thumb">T</div><h4>Truyền thông đại chúng</h4><p>Tìm hiểu nội dung và hoạt động thực hành truyền thông.</p><div class="showcase-meta"><span>Truyền thông</span></div></article>
+          <article class="showcase-card" data-category="communication"><div class="showcase-thumb">✦</div><h4>Quan hệ công chúng</h4><p>Khám phá các kỹ năng xây dựng và truyền tải thông điệp.</p><div class="showcase-meta"><span>Truyền thông</span></div></article>
+          <article class="showcase-card" data-category="communication"><div class="showcase-thumb">▤</div><h4>Sản xuất nội dung số</h4><p>Tìm hiểu các hình thức nội dung và sản phẩm truyền thông số.</p><div class="showcase-meta"><span>Truyền thông</span></div></article>
         </div>
+        <nav class="showcase-pagination" data-card-pagination aria-label="Trang ngành học"></nav>
       </section>
       <h3>Học theo tín chỉ là gì?</h3>
       <ul>
@@ -1001,7 +1022,11 @@ const CONTENT = {
           <article class="showcase-card product-card" data-category="animation"><div class="showcase-thumb">✦</div><div class="showcase-meta"><span>Animation</span></div><h4>Tên sản phẩm / tác phẩm</h4><p>Không gian trưng bày sản phẩm sáng tạo của sinh viên.</p></article>
           <article class="showcase-card product-card" data-category="project"><div class="showcase-thumb">✦</div><div class="showcase-meta"><span>Dự án</span></div><h4>Tên sản phẩm / tác phẩm</h4><p>Nội dung mẫu để thay bằng dự án thực tế.</p></article>
           <article class="showcase-card product-card" data-category="reportage"><div class="showcase-thumb">▶</div><div class="showcase-meta"><span>Phóng sự</span></div><h4>Tên sản phẩm / tác phẩm</h4><p>Thêm mô tả và tư liệu đã được phép công bố.</p></article>
+          <article class="showcase-card product-card" data-category="animation"><div class="showcase-thumb">✦</div><div class="showcase-meta"><span>Infographic</span></div><h4>Tên sản phẩm / tác phẩm</h4><p>Giới thiệu sản phẩm trực quan của sinh viên.</p></article>
+          <article class="showcase-card product-card" data-category="mv"><div class="showcase-thumb">▶</div><div class="showcase-meta"><span>Video</span></div><h4>Tên sản phẩm / video</h4><p>Thêm liên kết xem sau khi có nguồn chính thức.</p></article>
+          <article class="showcase-card product-card" data-category="project"><div class="showcase-thumb">✦</div><div class="showcase-meta"><span>Dự án</span></div><h4>Tên dự án sinh viên</h4><p>Nội dung minh họa để thay bằng dự án thực tế.</p></article>
         </div>
+        <nav class="showcase-pagination" data-card-pagination aria-label="Trang sản phẩm"></nav>
       </section>` },
     { label: 'Bí kíp học tốt', html: `
       <h2>Bí kíp năm nhất</h2>
@@ -1217,12 +1242,31 @@ const contentBody = document.getElementById('contentBody');
 function refreshCardFilters(showcase) {
   const active = showcase.dataset.activeFilter || 'all';
   const search = (showcase.querySelector('[data-card-search]')?.value || '').trim().toLocaleLowerCase('vi');
-  showcase.querySelectorAll('.showcase-card').forEach(card => {
+  const cards = [...showcase.querySelectorAll('.showcase-grid .showcase-card[data-category]')];
+  const matchingCards = cards.filter(card => {
     const categories = (card.dataset.category || '').split(/\s+/);
     const matchesCategory = active === 'all' || categories.includes(active);
     const matchesSearch = !search || card.textContent.toLocaleLowerCase('vi').includes(search);
-    card.hidden = !matchesCategory || !matchesSearch;
+    return matchesCategory && matchesSearch;
   });
+  const pagination = showcase.querySelector('[data-card-pagination]');
+  if (!pagination) {
+    cards.forEach(card => { card.hidden = !matchingCards.includes(card); });
+    return;
+  }
+
+  const pageSize = 3;
+  const pageCount = Math.max(1, Math.ceil(matchingCards.length / pageSize));
+  const page = Math.min(Number(showcase.dataset.cardPage || 1), pageCount);
+  showcase.dataset.cardPage = String(page);
+  const visibleCards = new Set(matchingCards.slice((page - 1) * pageSize, page * pageSize));
+  cards.forEach(card => { card.hidden = !visibleCards.has(card); });
+  pagination.innerHTML = `<button type="button" data-card-page="${Math.max(1, page - 1)}" aria-label="Trang trước" ${page === 1 ? 'disabled' : ''}>‹</button>` +
+    Array.from({ length: pageCount }, (_, index) => {
+    const pageNumber = index + 1;
+    return `<button type="button" data-card-page="${pageNumber}" ${pageNumber === page ? 'aria-current="page"' : ''}>${pageNumber}</button>`;
+  }).join('') +
+    `<button type="button" data-card-page="${Math.min(pageCount, page + 1)}" aria-label="Trang sau" ${page === pageCount ? 'disabled' : ''}>›</button>`;
 }
 
 function refreshPlaceFilters(showcase) {
@@ -1316,6 +1360,7 @@ function renderCalendar(calendar, monthDate) {
 }
 
 function initializeArticleWidgets(root) {
+  root.querySelectorAll('[data-card-pagination]').forEach(pagination => refreshCardFilters(pagination.closest('.showcase')));
   root.querySelectorAll('[data-calendar]').forEach(calendar => {
     const now = new Date();
     const initialMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -1362,9 +1407,19 @@ contentBody.addEventListener('click', event => {
       else if (group === 'events') {
         showcase.dataset.page = '1';
         renderEventDashboard(showcase);
+      } else {
+        showcase.dataset.cardPage = '1';
+        refreshCardFilters(showcase);
       }
-      else refreshCardFilters(showcase);
     }
+    return;
+  }
+
+  const cardPageButton = event.target.closest('[data-card-page]');
+  if (cardPageButton) {
+    const showcase = cardPageButton.closest('.showcase');
+    showcase.dataset.cardPage = cardPageButton.dataset.cardPage;
+    refreshCardFilters(showcase);
     return;
   }
 
@@ -1433,12 +1488,16 @@ contentBody.addEventListener('click', event => {
 
 contentBody.addEventListener('input', event => {
   const input = event.target;
-  if (input.matches('[data-card-search]')) refreshCardFilters(input.closest('.showcase'));
   if (input.matches('[data-place-search]')) refreshPlaceFilters(input.closest('.showcase'));
   if (input.matches('[data-event-search]')) {
     const showcase = input.closest('[data-events]');
     showcase.dataset.page = '1';
     renderEventDashboard(showcase);
+  }
+  if (input.matches('[data-card-search]')) {
+    const showcase = input.closest('.showcase');
+    showcase.dataset.cardPage = '1';
+    refreshCardFilters(showcase);
   }
 });
 
