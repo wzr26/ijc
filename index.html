@@ -405,9 +405,26 @@
   @media(max-width:700px){.checklist-heading{align-items:flex-start;flex-direction:column}.checklist-filters{justify-content:flex-start}}
   .checklist-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
   .checklist-list{display:flex;flex-direction:column;gap:8px}
-  .checklist-row{display:flex;align-items:center;flex-wrap:nowrap;gap:10px;padding:10px;background:#fff;border:2px solid var(--m);border-radius:10px;font-weight:700;font-size:.88em;white-space:nowrap}
+  .checklist-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto 22px;align-items:center;gap:10px;padding:10px;background:#fff;border:2px solid var(--m);border-radius:10px;font-weight:700;font-size:.88em;white-space:nowrap}
   .checklist-row input{width:20px;height:20px;accent-color:var(--b)}
+  .checklist-task{overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .checklist-row .pill{display:inline-flex;align-items:center;flex:0 0 auto;margin-left:auto;padding:2px 9px;border:1px solid var(--m);border-radius:999px;background:var(--it);font-size:.78em;line-height:1.2;white-space:nowrap;cursor:default}
+  .content-body .checklist-expand{grid-column:4;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+  .content-body .checklist-expand summary{display:flex;align-items:center;justify-content:center;width:22px;height:26px;margin:0;padding:0;border:0;border-radius:0;background:transparent;list-style:none;color:var(--ar);font-size:1em;line-height:1;cursor:pointer}
+  .checklist-expand summary::-webkit-details-marker{display:none}
+  .content-body .checklist-expand summary::after{content:"›";font-size:1.4em;line-height:1;transition:transform .15s}
+  .checklist-expand[open]{grid-column:1/-1;white-space:normal}
+  .checklist-expand[open] summary{margin-left:auto}
+  .checklist-expand[open] summary::after{transform:rotate(90deg)}
+  .checklist-expand p{margin:0!important;padding:8px 10px;background:var(--it);border-radius:8px;font-size:.85em}
+  .support-links{margin-top:8px}
+  .support-item{margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid var(--m)!important;border-radius:0!important;background:transparent!important}
+  .support-item:last-child{border-bottom:0!important}
+  .support-item summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;list-style:none;color:var(--ar)}
+  .support-item summary::-webkit-details-marker{display:none}
+  .support-item summary::after{content:"›";font-size:1.4em;line-height:1;transition:transform .15s}
+  .support-item[open] summary::after{transform:rotate(90deg)}
+  .support-item p{margin:0!important;padding:0 8px 10px!important;font-size:.82em}
   .product-toolbar{margin:12px 0}
   .product-card .showcase-thumb{height:100px}
   .product-card .showcase-card button{width:100%;margin-top:5px}
@@ -1175,15 +1192,21 @@ const CONTENT = {
         <div class="checklist-progress"><div class="showcase-head"><b>Tiến độ: <span data-check-count>0/5 mục (0%)</span></b><button type="button" data-check-reset>Đặt lại</button></div><progress data-check-progress value="0" max="5"></progress></div>
         <div class="checklist-layout">
           <div class="checklist-list">
-            <label class="checklist-row" data-check-category="paperwork"><input type="checkbox"> Chuẩn bị hồ sơ &amp; giấy tờ nhập học <span class="pill">Giấy tờ</span></label>
-            <label class="checklist-row" data-check-category="academic"><input type="checkbox"> Kích hoạt tài khoản &amp; email sinh viên <span class="pill">Học vụ</span></label>
-            <label class="checklist-row" data-check-category="first-week"><input type="checkbox"> Tra cứu lịch học &amp; tìm phòng học <span class="pill">Tuần đầu</span></label>
-            <label class="checklist-row" data-check-category="paperwork"><input type="checkbox"> Làm thẻ sinh viên &amp; nộp BHYT <span class="pill">Giấy tờ</span></label>
-            <label class="checklist-row" data-check-category="first-week"><input type="checkbox"> Kết nối cố vấn học tập &amp; nhóm lớp <span class="pill">Tuần đầu</span></label>
+            <div class="checklist-row" data-check-category="paperwork"><input id="check-documents" type="checkbox"><label class="checklist-task" for="check-documents">Chuẩn bị hồ sơ &amp; giấy tờ nhập học</label><span class="pill">Giấy tờ</span><details class="checklist-expand"><summary aria-label="Thông tin hồ sơ nhập học"></summary><p>Đối chiếu danh sách giấy tờ với hướng dẫn nhập học chính thức; chuẩn bị bản gốc và bản sao theo yêu cầu.</p></details></div>
+            <div class="checklist-row" data-check-category="academic"><input id="check-account" type="checkbox"><label class="checklist-task" for="check-account">Kích hoạt tài khoản &amp; email sinh viên</label><span class="pill">Học vụ</span><details class="checklist-expand"><summary aria-label="Thông tin tài khoản sinh viên"></summary><p>Kiểm tra hướng dẫn cấp tài khoản, đăng nhập cổng sinh viên và xác nhận có thể truy cập email trường.</p></details></div>
+            <div class="checklist-row" data-check-category="first-week"><input id="check-schedule" type="checkbox"><label class="checklist-task" for="check-schedule">Tra cứu lịch học &amp; tìm phòng học</label><span class="pill">Tuần đầu</span><details class="checklist-expand"><summary aria-label="Thông tin lịch học"></summary><p>Tra cứu thời khóa biểu trên cổng chính thức, ghi lại mã phòng và kiểm tra sơ đồ khu giảng đường trước buổi học.</p></details></div>
+            <div class="checklist-row" data-check-category="paperwork"><input id="check-student-card" type="checkbox"><label class="checklist-task" for="check-student-card">Làm thẻ sinh viên &amp; nộp BHYT</label><span class="pill">Giấy tờ</span><details class="checklist-expand"><summary aria-label="Thông tin thẻ sinh viên và BHYT"></summary><p>Theo dõi thông báo của Học viện về ảnh thẻ, hồ sơ và quy trình xác nhận bảo hiểm y tế.</p></details></div>
+            <div class="checklist-row" data-check-category="first-week"><input id="check-advisor" type="checkbox"><label class="checklist-task" for="check-advisor">Kết nối cố vấn học tập &amp; nhóm lớp</label><span class="pill">Tuần đầu</span><details class="checklist-expand"><summary aria-label="Thông tin cố vấn học tập"></summary><p>Lưu thông tin liên hệ cố vấn học tập và tham gia nhóm lớp qua kênh do Học viện hoặc lớp cung cấp.</p></details></div>
           </div>
           <aside>
             <div class="showcase-card"><h4>Mẹo tuần đầu năm nhất</h4><p>Kiểm tra email, thời khóa biểu và các thông báo nhập học từ Học viện.</p><details><summary>Xem FAQ chi tiết</summary><p>Liên hệ đơn vị phụ trách nếu thông tin hồ sơ hoặc lịch học chưa rõ.</p></details></div>
-            <div class="showcase-card"><h4>Liên kết &amp; hỗ trợ nhanh</h4><p>Phòng Đào tạo · Công tác sinh viên · Cổng thông tin &amp; Thư viện</p><p class="small">Bổ sung đường dẫn chính thức tại đây.</p></div>
+            <div class="showcase-card"><h4>Liên kết &amp; hỗ trợ nhanh</h4>
+              <div class="support-links">
+                <details class="support-item"><summary>Phòng Đào tạo</summary><p>Tra cứu thông tin đăng ký học phần, lịch học và các thủ tục đào tạo qua kênh chính thức của Học viện.</p></details>
+                <details class="support-item"><summary>Công tác sinh viên</summary><p>Liên hệ đơn vị phụ trách để được hướng dẫn về chế độ, chính sách và hoạt động hỗ trợ sinh viên.</p></details>
+                <details class="support-item"><summary>Cổng thông tin &amp; Thư viện</summary><p>Dùng tài khoản sinh viên để truy cập thông báo, tài liệu học tập và dịch vụ thư viện.</p></details>
+              </div>
+            </div>
           </aside>
         </div>
       </section>` },
